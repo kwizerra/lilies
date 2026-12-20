@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Merry Christmas Hannah</title>
+<meta name="claude:search" content="A Christmas surprise page. A glowing PRESS ME button dodges the first tap, then the second tap opens slowly blooming pink lilies drawn in glowing letters, with the message Merry Christmas Hannah spelled in pixel letters. Dark, glassy, neon-pink look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#040203;--purple:#8334f1;--soft:#ffe4f2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;color:var(--soft)}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 2.5s ease}
+video.on{opacity:1}
+#btn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:600 15px/1 ui-monospace,Consolas,monospace;letter-spacing:.35em;padding:20px 34px;color:var(--soft);background:rgba(255,105,170,.08);border:1px solid var(--purple);border-radius:999px;cursor:pointer;box-shadow:0 0 22px rgba(255,105,170,.45),inset 0 0 14px rgba(255,105,170,.25);animation:pulse 2.2s ease-in-out infinite;transition:opacity 1.2s}
+#btn.gone{opacity:0;pointer-events:none}
+@keyframes pulse{50%{box-shadow:0 0 38px rgba(135, 105, 255, 0.8),inset 0 0 20px rgba(255,105,170,.4)}}
+.sike{position:fixed;transform:translate(-50%,-50%);font:italic 26px Georgia,serif;color:var(--purple);pointer-events:none;animation:sike 1.4s forwards}
+@keyframes sike{to{opacity:0;transform:translate(-50%,-90px)}}
+#msg{position:fixed;left:0;bottom:calc(4% + env(safe-area-inset-bottom,0px));width:100%;height:36%;pointer-events:none}
+</style></head><body>
+<video id="v" muted playsinline preload="auto"></video>
+<button id="btn">PRESS ME</button>
+<canvas id="msg" aria-label="Merry Christmas Hannah"></canvas>
+<script>
+// ===== EDIT ME =====
+const LINES = ["Merry", "Christmas", "Hannah"]; // one line per row of pixel text
+const INTRO = 12;        // seconds of video before the looping part starts (bloom is 12s)
+const TEXT_DELAY = 6500; // ms after 2nd press before the words appear
+const CELL_MAX = 9;      // biggest pixel size (px)
+const PINK = "255,214,120", WHITE = "255,255,255";
+// 5x7 pixel font. 1 = lit pixel. Rows separated by "/". Add a letter by adding a line.
+const FONT = {
+  M:"10001/11011/10101/10101/10001/10001/10001", e:"00000/00000/01110/10001/11111/10000/01110",
+  r:"00000/00000/10110/11001/10000/10000/10000", y:"00000/00000/10001/10001/01111/00001/01110",
+  C:"01110/10001/10000/10000/10000/10001/01110", h:"10000/10000/10110/11001/10001/10001/10001",
+  i:"00100/00000/01100/00100/00100/00100/01110", s:"00000/00000/01111/10000/01110/00001/11110",
+  t:"01000/01000/11100/01000/01000/01001/00110", m:"00000/00000/11010/10101/10101/10101/10101",
+  a:"00000/00000/01110/00001/01111/10001/01111", H:"10001/10001/10001/11111/10001/10001/10001",
+  n:"00000/00000/10110/11001/10001/10001/10001", 
+};
+// ===================
+const v=document.getElementById("v"),btn=document.getElementById("btn"),msg=document.getElementById("msg");
+/*VIDEO*/v.src="lilies.mp4";/*END*/
+function pixelText(){
+  const cells=[],cols=Math.max(...LINES.map(l=>l.length*6-1)),rows=LINES.length*10-3;
+  LINES.forEach((line,li)=>{const off=(cols-(line.length*6-1))/2;
+    [...line].forEach((ch,ci)=>{const g=FONT[ch];if(!g)return;
+      g.split("/").forEach((row,r)=>[...row].forEach((bit,c)=>{if(bit==="1"){const X=off+ci*6+c,Y=li*10+r;
+        cells.push({X,Y,t:X*.03+Y*.02+li*.5+Math.random()*.8,s:Math.random()*6.28,w:Math.random()<.3,r:Math.random()*6|0})}}))})});
+  const dpr=devicePixelRatio||1,W=msg.clientWidth,H=msg.clientHeight;msg.width=W*dpr;msg.height=H*dpr;
+  const g=msg.getContext("2d");g.scale(dpr,dpr);
+  const cs=Math.min(W*.9/cols,H/rows,CELL_MAX),ox=(W-cs*cols)/2,oy=(H-cs*rows)/2,RAMP="+*#%@=",t0=performance.now();
+  g.textAlign="center";g.textBaseline="middle";g.font="bold "+cs*1.3+"px monospace";
+  (function draw(){const t=(performance.now()-t0)/1e3;g.clearRect(0,0,W,H);g.shadowColor="rgba("+PINK+",.95)";g.shadowBlur=cs*1.8;
+    for(const c of cells){const k=Math.min(1,Math.max(0,(t-c.t)/.7));if(!k)continue;
+      const a=k*(.75+.25*Math.sin(t*2.4+c.s)),hot=Math.sin(t*1.3+c.s*3)>.95;
+      g.fillStyle="rgba("+(hot||c.w?WHITE:PINK)+","+a+")";
+      g.fillText(RAMP[(c.r+(t*1.1+c.s|0))%RAMP.length],ox+c.X*cs+cs/2,oy+c.Y*cs+cs/2)}
+    requestAnimationFrame(draw)})();
+}
+let presses=0;
+btn.addEventListener("click",()=>{
+  presses++;
+  if(presses===1){
+    const r=btn.getBoundingClientRect(),s=document.createElement("div");
+    s.className="sike";s.textContent="sike";s.style.left=(r.left+r.width/2)+"px";s.style.top=(r.top+r.height/2)+"px";
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1500);
+    const m=24,w=r.width,h=r.height,W=innerWidth,H=innerHeight;let x,y;
+    do{x=m+Math.random()*(W-w-2*m)+w/2;y=m+Math.random()*(H-h-2*m)+h/2}while(Math.hypot(x-(r.left+w/2),y-(r.top+h/2))<Math.min(W,H)*.35);
+    btn.style.left=x+"px";btn.style.top=y+"px";v.load();
+  }else if(presses===2){
+    btn.classList.add("gone");v.currentTime=0;v.play();v.classList.add("on");
+    setTimeout(pixelText,TEXT_DELAY);
+    const tick=()=>{if(v.duration&&v.currentTime>=v.duration-0.06)v.currentTime=INTRO;requestAnimationFrame(tick)};tick();
+  }
+});
+</script></body></html>
