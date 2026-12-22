@@ -64,7 +64,7 @@ btn.addEventListener("click",()=>{
     document.body.appendChild(s);setTimeout(()=>s.remove(),1500);
     const m=24,w=r.width,h=r.height,W=innerWidth,H=innerHeight;let x,y;
     do{x=m+Math.random()*(W-w-2*m)+w/2;y=m+Math.random()*(H-h-2*m)+h/2}while(Math.hypot(x-(r.left+w/2),y-(r.top+h/2))<Math.min(W,H)*.35);
-    btn.style.left=x+"px";btn.style.top=y+"px";v.load();
+    btn.style.left=x+"px";btn.style.top=y+"px";v.play().then(()=>{v.pause();v.currentTime=0}).catch(()=>{});;
   }else if(presses===2){
     btn.classList.add("gone");v.currentTime=0;v.play();v.classList.add("on");
     setTimeout(pixelText,TEXT_DELAY);
